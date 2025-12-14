@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio System - Test Interface</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        .links {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .links a {
+            display: block;
+            margin: 5px 0;
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        .links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🎉 Audio System - Test Interface</h1>
+
+    <div class="section success">
+        <h2>✅ System Status: LIVE</h2>
+        <p>All services are running and ready for testing!</p>
+        <div class="links">
+            <strong>Quick Access Links:</strong>
+            <a href="http://localhost:3001/health" target="_blank">🔍 Backend API Health Check</a>
+            <a href="http://localhost:3000" target="_blank">🌐 Web Dashboard (Enterprise Login)</a>
+            <a href="http://localhost:3002" target="_blank">⚙️ Admin Panel (Create Enterprises)</a>
+        </div>
+    </div>
+
+    <div class="section">
+        <h3>1. Create Enterprise Account</h3>
+        <input type="text" id="enterpriseName" placeholder="Enterprise Name" value="Demo Company">
+        <input type="email" id="contactEmail" placeholder="Contact Email" value="contact@democompany.com">
+        <input type="tel" id="contactPhone" placeholder="Contact Phone" value="9876543210">
+        <input type="email" id="adminEmail" placeholder="Admin Email" value="admin@democompany.com">
+        <input type="password" id="adminPassword" placeholder="Admin Password" value="password123">
+        <button onclick="createEnterprise()">Create Enterprise</button>
+        <div id="enterpriseResult" class="status"></div>
+    </div>
+
+    <div class="section">
+        <h3>2. Test Enterprise Login</h3>
+        <input type="email" id="loginEmail" placeholder="Admin Email" value="admin@debugcompany.com">
+        <input type="password" id="loginPassword" placeholder="Password" value="password123">
+        <button onclick="testLogin()">Test Login</button>
+        <div id="loginResult" class="status"></div>
+    </div>
+
+    <div class="section">
+        <h3>3. Test User Registration</h3>
+        <input type="email" id="userEmail" placeholder="User Email" value="user@example.com">
+        <input type="tel" id="userPhone" placeholder="Phone Number" value="9876543210">
+        <button onclick="registerUser()">Register User</button>
+        <div id="userResult" class="status"></div>
+    </div>
+
+    <div class="section">
+        <h3>4. Test OTP Verification</h3>
+        <input type="tel" id="otpPhone" placeholder="Phone Number" value="9876543210">
+        <input type="text" id="otpCode" placeholder="OTP Code (use any 6 digits for demo)" value="123456">
+        <button onclick="verifyOTP()">Verify OTP</button>
+        <div id="otpResult" class="status"></div>
+    </div>
+
+    <div class="section">
+        <h3>5. Test User Login (After Registration + OTP)</h3>
+        <input type="email" id="userLoginEmail" placeholder="User Email" value="user@example.com">
+        <button onclick="testUserLogin()">Test User Login</button>
+        <div id="userLoginResult" class="status"></div>
+    </div>
+
+    <div class="section">
+        <h3>6. System Information</h3>
+        <button onclick="getSystemInfo()">Get System Info</button>
+        <div id="systemInfo" class="status"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3001/api';
+
+        async function createEnterprise() {
+            const data = {
+                enterpriseName: document.getElementById('enterpriseName').value,
+                contactEmail: document.getElementById('contactEmail').value,
+                contactPhone: document.getElementById('contactPhone').value,
+                adminEmail: document.getElementById('adminEmail').value,
+                adminPassword: document.getElementById('adminPassword').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/admin/enterprises`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+
+                const resultDiv = document.getElementById('enterpriseResult');
+                if (result.success) {
+                    resultDiv.className = 'status success';
+                    resultDiv.innerHTML = `✅ ${result.message}`;
+                } else {
+                    resultDiv.className = 'status error';
+                    resultDiv.innerHTML = `❌ ${result.message}`;
+                }
+            } catch (error) {
+                document.getElementById('enterpriseResult').innerHTML = `❌ Error: ${error.message}`;
+            }
+        }
+
+        async function testLogin() {
+            const data = {
+                email: document.getElementById('loginEmail').value,
+                password: document.getElementById('loginPassword').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/test/enterprise-login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+
+                const resultDiv = document.getElementById('loginResult');
+                if (result.success) {
+                    resultDiv.className = 'status success';
+                    resultDiv.innerHTML = `✅ Login successful! Token: ${result.data.accessToken.substring(0, 20)}...`;
+                } else {
+                    resultDiv.className = 'status error';
+                    resultDiv.innerHTML = `❌ ${result.message}`;
+                }
+            } catch (error) {
+                document.getElementById('loginResult').innerHTML = `❌ Error: ${error.message}`;
+            }
+        }
+
+        async function registerUser() {
+            const data = {
+                email: document.getElementById('userEmail').value,
+                phone: document.getElementById('userPhone').value,
+                googleToken: 'demo-token'
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/test/user-register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+
+                const resultDiv = document.getElementById('userResult');
+                if (result.success) {
+                    resultDiv.className = 'status success';
+                    resultDiv.innerHTML = `✅ ${result.message}`;
+                } else {
+                    resultDiv.className = 'status error';
+                    resultDiv.innerHTML = `❌ ${result.message}`;
+                }
+            } catch (error) {
+                document.getElementById('userResult').innerHTML = `❌ Error: ${error.message}`;
+            }
+        }
+
+        async function verifyOTP() {
+            const data = {
+                phone: document.getElementById('otpPhone').value,
+                otp: document.getElementById('otpCode').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/test/verify-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+
+                const resultDiv = document.getElementById('otpResult');
+                if (result.success) {
+                    resultDiv.className = 'status success';
+                    resultDiv.innerHTML = `✅ ${result.message}`;
+                } else {
+                    resultDiv.className = 'status error';
+                    resultDiv.innerHTML = `❌ ${result.message}`;
+                }
+            } catch (error) {
+                document.getElementById('otpResult').innerHTML = `❌ Error: ${error.message}`;
+            }
+        }
+
+        async function testUserLogin() {
+            const data = {
+                googleToken: 'demo-token',
+                email: document.getElementById('userLoginEmail').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/test/user-login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+
+                const resultDiv = document.getElementById('userLoginResult');
+                if (result.success) {
+                    resultDiv.className = 'status success';
+                    resultDiv.innerHTML = `✅ ${result.message}<br>Token: ${result.data.tokens.accessToken.substring(0, 20)}...`;
+                } else {
+                    resultDiv.className = 'status error';
+                    resultDiv.innerHTML = `❌ ${result.message}`;
+                }
+            } catch (error) {
+                document.getElementById('userLoginResult').innerHTML = `❌ Error: ${error.message}`;
+            }
+        }
+
+        async function getSystemInfo() {
+            try {
+                const response = await fetch('http://localhost:3001/health');
+                const result = await response.json();
+
+                const info = `
+                    <strong>System Status:</strong> ${result.status}<br>
+                    <strong>Uptime:</strong> ${Math.floor(result.uptime)} seconds<br>
+                    <strong>Backend:</strong> http://localhost:3001 ✅<br>
+                    <strong>Web Dashboard:</strong> http://localhost:3000 ✅<br>
+                    <strong>Admin Panel:</strong> http://localhost:3002 ✅
+                `;
+
+                document.getElementById('systemInfo').className = 'status success';
+                document.getElementById('systemInfo').innerHTML = info;
+            } catch (error) {
+                document.getElementById('systemInfo').innerHTML = `❌ Error: ${error.message}`;
+            }
+        }
+
+        // Auto-load system info on page load
+        window.onload = () => getSystemInfo();
+    </script>
+</body>
+
+</html>

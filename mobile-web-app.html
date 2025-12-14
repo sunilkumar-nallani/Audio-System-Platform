@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Audio System - Mobile App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .mobile-container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .status-bar {
+            background: #000;
+            color: white;
+            padding: 8px 20px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #6200ee, #3700b3);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .screen {
+            display: none;
+            padding: 20px;
+            min-height: calc(100vh - 120px);
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .welcome-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .app-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #6200ee, #3700b3);
+            border-radius: 20px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 10px 0;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6200ee, #3700b3);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(98, 0, 238, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+            border: 2px solid #e0e0e0;
+        }
+
+        .btn-secondary:hover {
+            background: #e8e8e8;
+        }
+
+        .input-group {
+            margin: 20px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: #6200ee;
+            box-shadow: 0 0 0 3px rgba(98, 0, 238, 0.1);
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #f0f0f0;
+        }
+
+        .card h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .card p {
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .success {
+            background: #e8f5e8;
+            border-left: 4px solid #4caf50;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+
+        .error {
+            background: #ffeaea;
+            border-left: 4px solid #f44336;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #6200ee;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-item {
+            text-align: center;
+            padding: 8px;
+            cursor: pointer;
+            transition: color 0.3s ease;
+            flex: 1;
+        }
+
+        .nav-item.active {
+            color: #6200ee;
+        }
+
+        .nav-item i {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .nav-item span {
+            font-size: 12px;
+            display: block;
+        }
+
+        .file-upload {
+            border: 2px dashed #6200ee;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload:hover {
+            background: #f8f4ff;
+        }
+
+        .file-upload i {
+            font-size: 48px;
+            color: #6200ee;
+            margin-bottom: 15px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6200ee, #3700b3);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .audio-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .audio-item:last-child {
+            border-bottom: none;
+        }
+
+        .audio-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #6200ee, #3700b3);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            margin-right: 15px;
+        }
+
+        .audio-info {
+            flex: 1;
+        }
+
+        .audio-info h4 {
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .audio-info p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        @media (max-width: 480px) {
+            .mobile-container {
+                max-width: 100%;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="mobile-container">
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <span>7:06</span>
+            <span>🔋 41%</span>
+        </div>
+
+        <!-- Welcome Screen -->
+        <div class="screen active" id="welcomeScreen">
+            <div class="header">
+                <h1>Audio System</h1>
+                <p>Upload and manage your audio files</p>
+            </div>
+
+            <div class="welcome-screen">
+                <div class="app-icon">
+                    <i class="fas fa-microphone"></i>
+                </div>
+
+                <h2 style="margin-bottom: 10px; color: #333;">Welcome!</h2>
+                <p style="color: #666; margin-bottom: 40px;">Securely upload and manage your audio files with
+                    enterprise-grade features.</p>
+
+                <button class="btn btn-primary" onclick="showScreen('loginScreen')">
+                    <i class="fab fa-google"></i> Continue with Google
+                </button>
+
+                <button class="btn btn-secondary" onclick="showScreen('registerScreen')">
+                    Create New Account
+                </button>
+            </div>
+        </div>
+
+        <!-- Login Screen -->
+        <div class="screen" id="loginScreen">
+            <div class="header">
+                <button class="back-btn" onclick="showScreen('welcomeScreen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1>Sign In</h1>
+                <p>Welcome back to Audio System</p>
+            </div>
+
+            <div class="input-group">
+                <label>Email Address</label>
+                <input type="email" class="input" id="loginEmail" placeholder="Enter your email"
+                    value="user@example.com">
+            </div>
+
+            <button class="btn btn-primary" onclick="loginUser()">
+                <i class="fas fa-sign-in-alt"></i> Sign In with Google
+            </button>
+
+            <div id="loginResult"></div>
+        </div>
+
+        <!-- Register Screen -->
+        <div class="screen" id="registerScreen">
+            <div class="header">
+                <button class="back-btn" onclick="showScreen('welcomeScreen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1>Create Account</h1>
+                <p>Join Audio System today</p>
+            </div>
+
+            <div class="input-group">
+                <label>Email Address</label>
+                <input type="email" class="input" id="regEmail" placeholder="Enter your email"
+                    value="newuser@example.com">
+            </div>
+
+            <div class="input-group">
+                <label>Phone Number</label>
+                <input type="tel" class="input" id="regPhone" placeholder="Enter your phone" value="9876543210">
+            </div>
+
+            <button class="btn btn-primary" onclick="registerUser()">
+                <i class="fas fa-user-plus"></i> Create Account
+            </button>
+
+            <div id="registerResult"></div>
+        </div>
+
+        <!-- OTP Screen -->
+        <div class="screen" id="otpScreen">
+            <div class="header">
+                <button class="back-btn" onclick="showScreen('registerScreen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1>Verify Phone</h1>
+                <p>Enter the 6-digit code sent to your phone</p>
+            </div>
+
+            <div class="input-group">
+                <label>Verification Code</label>
+                <input type="text" class="input" id="otpCode" placeholder="Enter 6-digit code" value="123456"
+                    maxlength="6">
+            </div>
+
+            <button class="btn btn-primary" onclick="verifyOTP()">
+                <i class="fas fa-check"></i> Verify & Continue
+            </button>
+
+            <div id="otpResult"></div>
+        </div>
+
+        <!-- Home Screen -->
+        <div class="screen" id="homeScreen">
+            <div class="header">
+                <h1>My Audio Files</h1>
+                <p>Welcome back, <span id="userName">User</span></p>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-upload"></i> Upload New Audio</h3>
+                <p>Upload audio files up to 10 hours duration</p>
+                <div class="file-upload" onclick="uploadAudio()">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p><strong>Tap to upload audio file</strong></p>
+                    <p>MP3, WAV, M4A supported • Max 10 hours</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-list"></i> Recent Uploads</h3>
+                <div id="audioList">
+                    <div class="audio-item">
+                        <div class="audio-icon">
+                            <i class="fas fa-music"></i>
+                        </div>
+                        <div class="audio-info">
+                            <h4>Sample Audio 1.mp3</h4>
+                            <p>2:30 • 5.2 MB • Uploaded today</p>
+                        </div>
+                    </div>
+                    <div class="audio-item">
+                        <div class="audio-icon">
+                            <i class="fas fa-microphone"></i>
+                        </div>
+                        <div class="audio-info">
+                            <h4>Recording_2024.wav</h4>
+                            <p>8:45 • 12.8 MB • Yesterday</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload Screen -->
+        <div class="screen" id="uploadScreen">
+            <div class="header">
+                <button class="back-btn" onclick="showScreen('homeScreen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1>Upload Audio</h1>
+                <p>Select or record your audio file</p>
+            </div>
+
+            <div class="card">
+                <h3>File Details</h3>
+                <p><strong>Selected:</strong> <span id="fileName">No file selected</span></p>
+                <p><strong>Duration:</strong> <span id="fileDuration">--:--</span></p>
+                <p><strong>Size:</strong> <span id="fileSize">-- MB</span></p>
+            </div>
+
+            <div class="progress-bar" id="uploadProgress" style="display: none;">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <button class="btn btn-primary" onclick="selectFile()">
+                <i class="fas fa-file-audio"></i> Select Audio File
+            </button>
+
+            <button class="btn btn-secondary" onclick="recordAudio()">
+                <i class="fas fa-microphone"></i> Record Audio
+            </button>
+
+            <div id="uploadResult"></div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="showScreen('homeScreen')">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </div>
+            <div class="nav-item" onclick="showScreen('uploadScreen')">
+                <i class="fas fa-plus"></i>
+                <span>Upload</span>
+            </div>
+            <div class="nav-item" onclick="showProfile()">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </div>
+            <div class="nav-item" onclick="showSettings()">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3001/api';
+        let currentUser = null;
+
+        function showScreen(screenId) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+
+            // Show selected screen
+            document.getElementById(screenId).classList.add('active');
+
+            // Update nav
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+        }
+
+        async function registerUser() {
+            const email = document.getElementById('regEmail').value;
+            const phone = document.getElementById('regPhone').value;
+
+            showLoading('registerResult', 'Creating your account...');
+
+            try {
+                const response = await fetch(`${API_BASE}/test/user-register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, phone, googleToken: 'demo-token' })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showSuccess('registerResult', result.message);
+                    setTimeout(() => {
+                        document.getElementById('otpCode').value = '123456';
+                        showScreen('otpScreen');
+                    }, 1500);
+                } else {
+                    showError('registerResult', result.message);
+                }
+            } catch (error) {
+                showError('registerResult', 'Network error. Please try again.');
+            }
+        }
+
+        async function verifyOTP() {
+            const phone = document.getElementById('regPhone').value;
+            const otp = document.getElementById('otpCode').value;
+
+            showLoading('otpResult', 'Verifying your phone...');
+
+            try {
+                const response = await fetch(`${API_BASE}/test/verify-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone, otp })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showSuccess('otpResult', 'Phone verified successfully!');
+                    currentUser = result.data.user;
+                    document.getElementById('userName').textContent = currentUser.email;
+                    setTimeout(() => showScreen('homeScreen'), 1500);
+                } else {
+                    showError('otpResult', result.message);
+                }
+            } catch (error) {
+                showError('otpResult', 'Network error. Please try again.');
+            }
+        }
+
+        async function loginUser() {
+            const email = document.getElementById('loginEmail').value;
+
+            showLoading('loginResult', 'Signing you in...');
+
+            try {
+                const response = await fetch(`${API_BASE}/test/user-login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ googleToken: 'demo-token', email })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showSuccess('loginResult', 'Welcome back!');
+                    currentUser = result.data.user;
+                    document.getElementById('userName').textContent = currentUser.email;
+                    setTimeout(() => showScreen('homeScreen'), 1500);
+                } else {
+                    showError('loginResult', result.message);
+                }
+            } catch (error) {
+                showError('loginResult', 'Network error. Please try again.');
+            }
+        }
+
+        function uploadAudio() {
+            showScreen('uploadScreen');
+        }
+
+        function selectFile() {
+            // Simulate file selection
+            document.getElementById('fileName').textContent = 'my_audio_file.mp3';
+            document.getElementById('fileDuration').textContent = '3:45';
+            document.getElementById('fileSize').textContent = '8.2 MB';
+
+            // Simulate upload
+            simulateUpload();
+        }
+
+        function recordAudio() {
+            showError('uploadResult', 'Recording feature coming soon! Use file selection for now.');
+        }
+
+        function simulateUpload() {
+            const progressBar = document.getElementById('uploadProgress');
+            const progressFill = document.getElementById('progressFill');
+
+            progressBar.style.display = 'block';
+
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    showSuccess('uploadResult', 'Audio uploaded successfully!');
+                    setTimeout(() => showScreen('homeScreen'), 2000);
+                }
+                progressFill.style.width = progress + '%';
+            }, 200);
+        }
+
+        function showProfile() {
+            alert('Profile: ' + (currentUser ? currentUser.email : 'Not logged in'));
+        }
+
+        function showSettings() {
+            alert('Settings panel coming soon!');
+        }
+
+        function showLoading(elementId, message) {
+            document.getElementById(elementId).innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>${message}</p>
+                </div>
+            `;
+        }
+
+        function showSuccess(elementId, message) {
+            document.getElementById(elementId).innerHTML = `
+                <div class="success">
+                    <i class="fas fa-check-circle"></i> ${message}
+                </div>
+            `;
+        }
+
+        function showError(elementId, message) {
+            document.getElementById(elementId).innerHTML = `
+                <div class="error">
+                    <i class="fas fa-exclamation-circle"></i> ${message}
+                </div>
+            `;
+        }
+
+        // Auto-focus inputs on mobile
+        document.addEventListener('DOMContentLoaded', function () {
+            // Prevent zoom on input focus for iOS
+            document.querySelectorAll('input').forEach(input => {
+                input.addEventListener('focus', function () {
+                    this.style.fontSize = '16px';
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>
